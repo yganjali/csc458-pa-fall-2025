@@ -63,4 +63,9 @@ void sr_handlepacket(struct sr_instance *sr, uint8_t *packet /* lent */,
 
   /* fill in code here */
 
+  // Get the ether type of packet
+  const uint16_t packet_ether_type = ethertype(packet);
+
+  
+
 } /* end sr_ForwardPacket */
