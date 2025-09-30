@@ -2,6 +2,8 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "sr_arpcache.h"
 #include "sr_if.h"
@@ -63,9 +65,51 @@ void sr_handlepacket(struct sr_instance *sr, uint8_t *packet /* lent */,
 
   /* fill in code here */
 
-  // Get the ether type of packet
-  const uint16_t packet_ether_type = ethertype(packet);
+  /* Get the ether type of packet */
+  const uint16_t packet_ethtype = ethertype(packet);
 
+  /* Make a copy of the packet */
+  uint8_t *packet_cpy = malloc(len);
+  if (packet_cpy == NULL) {
+    fprintf(stderr, "Error in allocating memory for packet copy");
+    return;
+  }
+  memcpy(packet_cpy, packet, len);
+  print_hdrs(packet_cpy, len);
   
+  /* Handle packet based on ether type */
+  if (packet_ethtype == ethertype_ip) {
+    sr_handle_ip_packet(sr, packet_cpy, len, interface);
+  } else if (packet_ethtype == ethertype_arp) {
+    sr_handle_arp_packet(sr, packet_cpy, len, interface);
+  } else {
+    fprintf(stderr, "Error in identifying ether type");
+    free(packet_cpy);
+    return;
+  }
 
+  free(packet_cpy);
 } /* end sr_ForwardPacket */
+
+void sr_handle_ip_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
+                     unsigned int len, char *interface /* lent */) {
+  printf("Handling ip packet\n");
+
+  /* Sanity check packet */
+  /* Check minimum length */
+  minlength += sizeof(sr_ip_hdr_t);
+  if (length < minlength) {
+    fprintf(stderr, "Error in IP header, insufficient length\n");
+    return;
+  }
+  /* Check correct checksum */
+
+  /* Check if packet needs to be forwarded */
+
+}
+
+void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
+                     unsigned int len, char *interface /* lent */) {
+  printf("Handling arp packet\n");
+
+}
