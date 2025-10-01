@@ -117,8 +117,10 @@ void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
   entry = sr_arpcache_lookup(sr->cache, arp_hdr->ar_tip);
 
   if (entry) {
-
+    sr_send_packet(sr, packet, len, interface);
+    free(entry);
   } else {
     req = sr_arpcache_queuereq()
+    handle_arpreq(req);
   }
 }
