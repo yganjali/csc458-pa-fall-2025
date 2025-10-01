@@ -113,14 +113,21 @@ void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
   printf("Handling arp packet\n");
   sr_arp_hdr_t *arp_hdr = (sr_arp_hdr_t *)(packet);
   
-  // Send packet to next_hop_ip
+  /* Send packet to next_hop_ip */
   entry = sr_arpcache_lookup(sr->cache, arp_hdr->ar_tip);
 
   if (entry) {
     sr_send_packet(sr, packet, len, interface);
     free(entry);
   } else {
-    req = sr_arpcache_queuereq()
+    req = sr_arpcache_queuereq(sr->cache, arp_hdr->ar_tip, packet, len, interface);
     handle_arpreq(req);
+  }
+
+  /* TODO: Double check where to put the check ARP reply or request */
+  if (arp_hdr->ar_op == arp_op_request) {
+    /* Handle ARP Request */
+  } else if (arp_hdr->ar_op == arp_op_reply) {
+    /* Handle ARP Reply */
   }
 }

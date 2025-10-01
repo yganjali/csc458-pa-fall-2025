@@ -24,7 +24,7 @@ void sr_arpcache_sweepreqs(struct sr_instance *sr) {
 }
 
 void handle_arpreq(struct sr_arpreq req) {
-  /* Find time now */
+  /* Find time now to check if request should die */
   time_t now;
   time(&now);
   
