@@ -24,7 +24,21 @@ void sr_arpcache_sweepreqs(struct sr_instance *sr) {
 }
 
 void handle_arpreq(struct sr_arpreq req) {
-
+  /* Find time now */
+  time_t now;
+  time(&now);
+  
+  if (difftime(now, req->sent) > 1.0) {
+    if (req->times_sent >= 5) {
+      /* send icmp host unreachable to source addr of all pkts waiting
+      on this request */
+      sr_arpreq_destroy(req);
+    } else {
+      /* send arp request */
+      req->sent = now;
+      req->times_sent++;
+    }
+  }
 }
 
 /* You should not need to touch the rest of this code. */
