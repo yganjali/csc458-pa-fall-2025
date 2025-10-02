@@ -19,8 +19,12 @@
   See the comments in the header file for an idea of what it should look like.
 */
 void sr_arpcache_sweepreqs(struct sr_instance *sr) {
-  /* for each request on sr->cache.requests:
-           handle_arpreq(request) */
+    struct sr_arpreq curr_req = sr->cache.requests;
+    while (curr_req != NULL) {
+      struct sr_arpreq next_req = curr_req->next; /* get the next request before handling current request */
+      handle_arpreq(sr, curr_req);
+      curr_req = next_req;
+    }
 }
 
 void handle_arpreq(struct sr_arpreq req) {

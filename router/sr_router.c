@@ -106,6 +106,9 @@ void sr_handle_ip_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
 
   /* Check if packet needs to be forwarded */
 
+  /* Forward packet */
+  sr_forward_packet(sr, packet, len, interface);
+
 }
 
 void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
@@ -113,8 +116,31 @@ void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
   printf("Handling arp packet\n");
   sr_arp_hdr_t *arp_hdr = (sr_arp_hdr_t *)(packet);
   
+  if (arp_hdr->ar_op == arp_op_request) { /* Handle ARP Request */
+    sr_if *curr_iface = sr->if_list;
+    while (curr_iface != NULL) {
+      if (curr_iface->ip == arp_hdr->ar_tip) {
+        arp_hdr->ar_op = arp_op_reply;
+        /* TODO: Brush up on C, do I need to cast arp_hdr back, or can I use packet
+        and the ar_op change will still persist? */
+        sr_send_packet(sr, (uint8_t *)arp_hdr, len, interface); /* TODO: Should it be iface or curr_iface->name? */
+        curr_iface = NULL; /* Exit out of loop */
+      } else {
+        curr_iface = curr_iface->next;
+      }
+    }
+  } else if (arp_hdr->ar_op == arp_op_reply) { /* Handle ARP Reply */
+    
+  } else {
+    fprintf(stderr, "Error in ARP operation, it is not request or a reply");
+    return;
+  }
+}
+
+void sr_forward_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
+                    unsigned int len, char *interface /* lent */) {
   /* Send packet to next_hop_ip */
-  entry = sr_arpcache_lookup(sr->cache, arp_hdr->ar_tip);
+  entry = sr_arpcache_lookup(sr->cache, arp_hdr->ar_tip); /* Check if IP is in cache */
 
   if (entry) {
     sr_send_packet(sr, packet, len, interface);
@@ -122,12 +148,5 @@ void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
   } else {
     req = sr_arpcache_queuereq(sr->cache, arp_hdr->ar_tip, packet, len, interface);
     handle_arpreq(req);
-  }
-
-  /* TODO: Double check where to put the check ARP reply or request */
-  if (arp_hdr->ar_op == arp_op_request) {
-    /* Handle ARP Request */
-  } else if (arp_hdr->ar_op == arp_op_reply) {
-    /* Handle ARP Reply */
   }
 }
