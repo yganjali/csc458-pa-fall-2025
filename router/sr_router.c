@@ -130,7 +130,19 @@ void sr_handle_arp_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
       }
     }
   } else if (arp_hdr->ar_op == arp_op_reply) { /* Handle ARP Reply */
-    
+    /* Check if tip is a router ip (assume router ip is MAC address)*/
+
+    /* Cache with arpcache_insert */
+
+    /* if insert gives back pointer, send packets, else drop */
+
+    /* (Send packets)
+    # When servicing an arp reply that gives us an IP->MAC mapping
+        req = arpcache_insert(ip, mac)
+
+        if req:
+            send all packets on the req->packets linked list
+            arpreq_destroy(req) */
   } else {
     fprintf(stderr, "Error in ARP operation, it is not request or a reply");
     return;
@@ -146,7 +158,7 @@ void sr_forward_packet(struct sr_instance *sr, uint8_t *packet /* lent */,
     sr_send_packet(sr, packet, len, interface);
     free(entry);
   } else {
-    req = sr_arpcache_queuereq(sr->cache, arp_hdr->ar_tip, packet, len, interface);
+    req = sr_arpcache_queuereq(sr->cache, arp_hdr->ar_tip, packet, len, interface); /* TODO: Free req and req destroy in handler */
     handle_arpreq(req);
   }
 }
