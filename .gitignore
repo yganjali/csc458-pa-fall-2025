@@ -14,3 +14,8 @@ sr
 *.a
 *.so
 *.dylib
+
+# idk it keeps building with these
+*.txt
+*.out
+PKG-INFO
