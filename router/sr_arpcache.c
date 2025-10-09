@@ -20,9 +20,9 @@
 */
 void sr_arpcache_sweepreqs(struct sr_instance *sr) {
     struct sr_arpreq curr_req = sr->cache.requests;
-    while (curr_req != NULL) {
+    while (curr_req) {
       struct sr_arpreq next_req = curr_req->next; /* get the next request before handling current request */
-      handle_arpreq(sr, curr_req);
+      handle_arpreq(curr_req);
       curr_req = next_req;
     }
 }
@@ -32,7 +32,7 @@ void handle_arpreq(struct sr_arpreq req) {
   time_t now;
   time(&now);
   
-  if (difftime(now, req->sent) > 1.0) {
+  if (difftime(now, req->sent) >= 1.0) {
     if (req->times_sent >= 5) {
       /* send icmp host unreachable to source addr of all pkts waiting
       on this request */
